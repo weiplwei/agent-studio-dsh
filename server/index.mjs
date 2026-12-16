@@ -5,6 +5,7 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import child_process from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { WEB_DIR, DATA_DIR, ROOT, ensureDir } from './paths.mjs';
 import { SessionRegistry } from './registry.mjs';
@@ -561,3 +562,43 @@ server.listen(port, host, () => {
 
 process.on('SIGINT', () => { pool.stopAll(); registry.stop(); store.flush(); process.exit(0); });
 process.on('SIGTERM', () => { pool.stopAll(); registry.stop(); store.flush(); process.exit(0); });
+
+// ---- DSH lifetime attach (opt-in via config.server.followDsh) ----
+// When enabled, the studio watches the DeepSeek Harness desktop app process:
+// it refuses to start while DSH desktop is not running, and shuts down when
+// DSH exits (task runners are stopped first by the exit path above).
+const followDsh = cfg.server?.followDsh === true;
+const dshExeName = 'DeepSeek Harness.exe';
+let dshWasRunning = false;
+function isDshDesktopRunning() {
+  try {
+    const out = child_process.execFileSync(
+      'tasklist',
+      ['/FI', `IMAGENAME eq ${dshExeName}`, '/FO', 'CSV', '/NH'],
+      { timeout: 5000, windowsHide: true, encoding: 'utf8' },
+    );
+    return out.includes(dshExeName);
+  } catch {
+    return true; // if the probe itself fails, do not kill the studio on a guess
+  }
+}
+function stopIfDshGone() {
+  const running = isDshDesktopRunning();
+  if (!dshWasRunning) dshWasRunning = running; // first probe only records the baseline
+  else if (!running) {
+    log(`DeepSeek Harness exited — stopping AI Agent Studio`);
+    pool.stopAll(); registry.stop(); store.flush();
+    try { fs.rmSync(process.env.STUDIO_PID_FILE || path.join(DATA_DIR, 'studio.pid'), { force: true }); } catch { /* */ }
+    process.exit(0);
+  }
+}
+if (followDsh) {
+  if (!isDshDesktopRunning()) {
+    console.error('[studio] followDsh: DeepSeek Harness is not running; refusing to start. Start DSH first.');
+    process.exit(1);
+  }
+  dshWasRunning = true;
+  const dshWatchTimer = setInterval(stopIfDshGone, 5000);
+  dshWatchTimer.unref?.();
+  log('followDsh: attached to DeepSeek Harness lifetime (5s poll)');
+}

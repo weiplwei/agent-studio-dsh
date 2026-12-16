@@ -25,7 +25,16 @@
 
 `install` 不写注册表、不改 DSH 配置，只做环境检查并创建 `data\` 目录；`start` 在后台拉起 `server\index.mjs`，PID 写入 `data\studio.pid`，日志在 `data\server.log` / `data\server.err.log`；`stop` 会结束 Studio 服务以及它启动的 `--profile sdk` 运行器。
 
-也可以直接前台运行：`node server/index.mjs`。
+### 生命周期：跟随 DSH（默认开启）
+
+`config/studio.json` 中 `"server": { "followDsh": true }`（默认开启）把 Studio 的生命周期绑定到 DeepSeek Harness 桌面程序：
+
+- **启动**：`followDsh=true` 时，只有 DSH 桌面程序正在运行才能启动 Studio（DSH 没开时 `start` 直接提示并退出）。DSH 在运行时执行 `start`，Studio 会提示已在运行或正常启动。
+- **自动关闭**：Studio 每 5 秒检测一次 DSH 桌面进程；DSH 退出后 Studio 自动停止（先结束任务运行器、落盘状态、清理 pid 文件），不留孤儿进程。
+- **任务运行器**：按需惰性启动——第一次发布任务/给会话发指令时才拉起 `dsh --profile sdk` 子进程；空闲 10 分钟自动回收，Studio 停止时一并结束。
+- 想让 Studio 独立于 DSH 长期常驻，把 `followDsh` 改为 `false` 即可（行为同旧版）。
+
+也可以直接前台运行：`node server/index.mjs`（同样遵守 `followDsh`：DSH 未运行时会拒绝启动并打印原因）。
 
 ### 环境变量
 

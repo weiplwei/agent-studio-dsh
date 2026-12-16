@@ -62,6 +62,7 @@ web/app.js + scene.js + characters.js + demo.js     老板在浏览器里决策 
 9. **SSE + 快照。** 首连推 `snapshot {sessions, overview}`；之后细粒度事件 `session/event/task/request/request-done/...`。前端收到 `snapshot` 整体替换 `S.sessions`；收到 `session` 按 id 替换/追加（`overview.sessions` 等统计以重新 `loadAll`/`snapshot` 为准）。`renderDetail` 在用户正在输入/选择时不重建 DOM。
 10. **演示模式完全在前端隔离。** `setDemo(true)` 清空 `S.actors`、用 `makeDemoSessions()` 替换数据源、禁用发布任务、显示横幅/水印；`_demo` 会话的保存按钮禁用；退出演示后重新 `loadAll()`。
 11. **Windows 一键脚本。** `Start-Process` 后台启动 node，健康检查 `/api/health`；`stop.ps1` 先按 pid 文件再按端口归属 + 命令行特征结束 Studio 与它拉起的 `--profile sdk` 子进程。不要改回会阻塞控制台的同步启动方式。日志写 `data/server.log` / `data/server.err.log`。
+12. **生命周期跟随 DSH（`config.studio.server.followDsh`，默认 true）。** 开启时：启动前 start.ps1 预检查 + server/index.mjs 启动时兜底，DSH 桌面进程（`DeepSeek Harness.exe`）不存在则拒绝启动；运行中每 5 秒 `tasklist` 探测，DSH 退出则停运行器→落盘→删 pid→exit(0)。探测失败视为"还在运行"，不要改成失败即退出（会误杀）。想独立常驻就把 followDsh 设为 false。
 
 ## 5. 已知薄弱点 / 注意
 

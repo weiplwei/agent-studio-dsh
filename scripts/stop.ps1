@@ -1,5 +1,7 @@
 # Stops AI Agent Studio and every DSH SDK runner it spawned.
 # Usage: powershell -NoProfile -ExecutionPolicy Bypass -File scripts\stop.ps1
+# Note: with config server.followDsh=true the studio normally exits by itself
+# when DeepSeek Harness closes; this script is for a manual stop at any time.
 $ErrorActionPreference = 'Continue'
 $Root = Split-Path -Parent $PSScriptRoot
 Set-Location $Root

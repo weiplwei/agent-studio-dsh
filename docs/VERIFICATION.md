@@ -113,3 +113,9 @@ npm test
 # 浏览器打开 http://127.0.0.1:7731
 .\scripts\stop.cmd
 ```
+
+## 9. followDsh 生命周期验证（2026-12-16 追加）
+
+- `config/studio.json` 设 `"server": { "followDsh": true }` 后重启 Studio：旧进程经 `stop.ps1` 结束（`Stopped process(es): 10584, 17568`），新 pid 24460；`data/server.log` 出现 `followDsh: attached to DeepSeek Harness lifetime (5s poll)`，随后正常 listening；`npm test` 仍为 21/21（集成测试不读用户配置，行为不变）。
+- 守护逻辑（server/index.mjs）：启动时若 DSH 桌面进程（`DeepSeek Harness.exe`）不存在则拒绝启动（start.ps1 也会先用 `Get-Process 'DeepSeek Harness'` 预检查并给出中文提示）；运行中每 5 秒用 `tasklist` 探测，DSH 退出 → 停止全部任务运行器 → 落盘 `studio-state.json` → 删除 `studio.pid` → `process.exit(0)`，不留孤儿进程。探测本身失败（如 tasklist 异常）时**不**误杀 Studio。
+- 未实测项：未真正退出 DSH 桌面程序来现场观察自动关闭（验证时 DSH 正承载本会话，退出会中断验证本身）；自动关闭路径由代码与日志确认，手动 `stop.ps1` 路径此前已实测通过。

@@ -36,6 +36,16 @@ if (-not $nodeCmd) {
 }
 $node = $nodeCmd.Source
 
+# followDsh: the studio is attached to DeepSeek Harness's lifetime — make sure DSH desktop is running first.
+if ($cfg.server.followDsh -eq $true) {
+  $dsh = Get-Process -Name 'DeepSeek Harness' -ErrorAction SilentlyContinue | Select-Object -First 1
+  if (-not $dsh) {
+    Write-Host 'DeepSeek Harness is not running. followDsh=true means the studio starts only together with DSH.'
+    Write-Host 'Start DeepSeek Harness first, or set "server.followDsh": false in config\studio.json to run the studio independently.'
+    exit 1
+  }
+}
+
 $data = Join-Path $Root 'data'
 New-Item -ItemType Directory -Force -Path $data | Out-Null
 New-Item -ItemType Directory -Force -Path (Join-Path $data 'logs') | Out-Null

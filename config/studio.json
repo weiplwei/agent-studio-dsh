@@ -1,7 +1,8 @@
 {
   "server": {
     "host": "127.0.0.1",
-    "port": 7731
+    "port": 7731,
+    "followDsh": true
   },
   "runner": {
     "permissionMode": "workspace-write",
