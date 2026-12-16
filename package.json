@@ -1,0 +1,15 @@
+{
+  "name": "dsh-agent-studio",
+  "version": "0.1.0",
+  "description": "Q版多智能体虚拟工作室 — 把真实 DeepSeek Harness (DSH) Agent/Subagent 运行过程映射成可视化虚拟员工与办公室。",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22.15.0"
+  },
+  "scripts": {
+    "start": "node server/index.mjs",
+    "test": "node --test \"tests/**/*.test.mjs\"",
+    "check": "node scripts/check-env.mjs"
+  }
+}

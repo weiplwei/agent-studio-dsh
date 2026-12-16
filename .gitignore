@@ -1,0 +1,10 @@
+# 运行时数据（任务、配置快照、日志、pid、overlay）
+data/
+.scratch/
+
+# 依赖 / 日志 / 系统文件
+node_modules/
+*.log
+.DS_Store
+Thumbs.db
+.scratch/

@@ -1,0 +1,58 @@
+{
+  "server": {
+    "host": "127.0.0.1",
+    "port": 7731
+  },
+  "runner": {
+    "permissionMode": "workspace-write",
+    "approvalPolicy": "ask",
+    "maxConcurrentTasks": 2,
+    "profile": "sdk",
+    "_comment": "approvalPolicy 固定为 ask（由 overlay 强制）；permissionMode 仅作为新建会话默认权限提示；profile 为 Studio 专用 DSH profile 名。"
+  },
+  "ui": {
+    "defaultLowPerformance": false,
+    "muted": false,
+    "maxVisibleCharacters": 24
+  },
+  "modelPolicy": {
+    "routes": [
+      {
+        "id": "architect",
+        "label": "高能力模型（规划 / 架构 / 审查）",
+        "provider": "amd",
+        "model": "DeepSeek-V4.1-Flash",
+        "reasoningEffort": "high",
+        "tiers": [
+          "plan",
+          "architect",
+          "review"
+        ]
+      },
+      {
+        "id": "worker",
+        "label": "均衡模型（常规开发 / 修改）",
+        "provider": "amd",
+        "model": "GLM-5.3-Flash",
+        "reasoningEffort": "medium",
+        "tiers": [
+          "develop"
+        ]
+      },
+      {
+        "id": "scout",
+        "label": "快速低成本模型（检索 / 文档 / 测试）",
+        "provider": "amd",
+        "model": "GLM-5.3-Flash",
+        "reasoningEffort": "low",
+        "tiers": [
+          "research",
+          "docs",
+          "test",
+          "simple"
+        ]
+      }
+    ],
+    "escalateAfterRetries": 2
+  }
+}

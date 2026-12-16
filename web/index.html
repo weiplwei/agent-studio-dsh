@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Agent Studio · DSH 版</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f3d9b1'/%3E%3Ccircle cx='32' cy='30' r='16' fill='%23f7d9bd'/%3E%3Cpath d='M16 28a16 16 0 0132 0c-8-6-24-6-32 0z' fill='%234a3326'/%3E%3Crect x='20' y='44' width='24' height='12' rx='6' fill='%236f8fd0'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="stage" aria-label="Q版虚拟工作室"></canvas>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">🏢</div>
+      <div>
+        <div class="title">AI Agent Studio <span class="ver">DSH 版</span></div>
+        <div class="sub" id="clockLine">Q版多智能体虚拟工作室</div>
+      </div>
+    </div>
+    <div class="project-switch">
+      <label for="projectSelect">当前项目</label>
+      <select id="projectSelect" title="切换项目：仅显示所选项目下的真实会话"></select>
+    </div>
+    <div class="stats" id="stats"></div>
+    <div class="actions">
+      <button id="btnNewTask" class="btn primary" title="通过 DSH SDK 真实启动一个 Agent 任务">＋ 发布任务</button>
+      <button id="btnProjects" class="btn">🗂 项目</button>
+      <button id="btnPolicy" class="btn">🧭 模型分工</button>
+      <button id="btnSettings" class="btn">⚙️ 设置</button>
+      <button id="btnDemo" class="btn ghost" title="演示模式只用于预览角色与场景，数据为本地虚构，与真实运行状态完全隔离">▶ 演示模式</button>
+    </div>
+  </header>
+
+  <div id="modeBadge" class="mode-badge live">真实数据 · LIVE</div>
+  <div id="demoBanner" class="demo-banner hidden">🎬 演示模式：以下角色、任务与数值均为本地生成的演示数据，<b>不是</b>真实 Agent 工作状态。点右上角「退出演示」返回真实工作室。</div>
+
+  <aside id="rosterPanel" class="panel roster">
+    <div class="panel-head">
+      <h3>👥 员工名册</h3>
+      <span id="rosterCount" class="pill">0</span>
+    </div>
+    <div id="rosterList" class="roster-list"></div>
+    <div class="panel-foot muted" id="rosterHint"></div>
+  </aside>
+
+  <section id="requests" class="requests" aria-live="polite"></section>
+
+  <aside id="detailPanel" class="panel detail hidden" aria-label="员工详情">
+    <div class="detail-head">
+      <h3 id="detailTitle">员工详情</h3>
+      <button id="detailClose" class="icon-btn" title="关闭">✕</button>
+    </div>
+    <div id="detailBody" class="detail-body"></div>
+  </aside>
+
+  <section id="taskPanel" class="panel tasks">
+    <div class="panel-head">
+      <h3>📌 工作室任务队列</h3>
+      <span id="taskCount" class="pill">0</span>
+    </div>
+    <div id="taskList" class="task-list"></div>
+  </section>
+
+  <div class="controls">
+    <button id="btnZoomIn" class="ctl" title="放大">＋</button>
+    <button id="btnZoomOut" class="ctl" title="缩小">－</button>
+    <button id="btnFit" class="ctl" title="适配全景">⤢</button>
+    <button id="btnFocus" class="ctl" title="聚焦最近活跃的员工">🎯</button>
+    <button id="btnCenter" class="ctl" title="回到画面中心">⌂</button>
+  </div>
+
+  <div id="toasts" class="toasts"></div>
+  <div id="modalRoot" class="modal-backdrop hidden" role="dialog" aria-modal="true"></div>
+</div>
+<script type="module" src="/app.js"></script>
+</body>
+</html>
